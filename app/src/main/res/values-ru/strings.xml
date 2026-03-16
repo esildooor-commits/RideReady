@@ -1,0 +1,35 @@
+<resources>
+    <string name="app_name">RideReady</string>
+    <string name="menu_title">Меню RideReady</string>
+    <string name="nav_home">Главная</string>
+    <string name="nav_history">История</string>
+    <string name="nav_settings">Настройки</string>
+    <string name="nav_support">Помощь и поддержка</string>
+    <string name="forecast_stuttgart">Прогноз Штутгарт</string>
+    <string name="history_title">Прошлая неделя (Обзор)</string>
+    <string name="error_title">Упс! Что-то пошло не так.</string>
+    <string name="retry_button">Повторить</string>
+    <string name="temp_label">Темп.</string>
+    <string name="wind_label">Ветер</string>
+    <string name="rain_label">Осадки</string>
+    <string name="temp_day_night">Темп. (День/Ночь)</string>
+    <string name="ride_score_label">Оценка поездки: </string>
+    <string name="wind_direction_label">Направление ветра: </string>
+
+    <string name="score_perfect">Идеально для поездки</string>
+    <string name="score_challenging">Сложно</string>
+    <string name="score_not_recommended">Не рекомендуется</string>
+
+    <string name="condition_sunny">Солнечно</string>
+    <string name="condition_cloudy">Облачно</string>
+    <string name="condition_hot">Жарко</string>
+    <string name="condition_rain">Дождь</string>
+    <string name="condition_windy">Ветрено</string>
+    <string name="condition_perfect">Идеально</string>
+    <string name="condition_light_rain">Легкий дождь</string>
+
+    <string name="label_morning">Утро</string>
+    <string name="label_day">День</string>
+    <string name="label_evening">Вечер</string>
+    <string name="label_night">Ночь</string>
+</resources>

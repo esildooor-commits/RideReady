@@ -27,4 +27,9 @@
     <string name="condition_windy">Windig</string>
     <string name="condition_perfect">Perfekt</string>
     <string name="condition_light_rain">Leichter Regen</string>
+
+    <string name="label_morning">Morgen</string>
+    <string name="label_day">Tag</string>
+    <string name="label_evening">Abend</string>
+    <string name="label_night">Nacht</string>
 </resources>
