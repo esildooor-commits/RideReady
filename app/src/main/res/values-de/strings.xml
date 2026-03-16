@@ -1,0 +1,30 @@
+<resources>
+    <string name="app_name">RideReady</string>
+    <string name="menu_title">RideReady Menü</string>
+    <string name="nav_home">Start</string>
+    <string name="nav_history">Verlauf</string>
+    <string name="nav_settings">Einstellungen</string>
+    <string name="nav_support">Hilfe &amp; Support</string>
+    <string name="forecast_stuttgart">Vorhersage Stuttgart</string>
+    <string name="history_title">Letzte Woche (Rückblick)</string>
+    <string name="error_title">Ups! Da lief was schief.</string>
+    <string name="retry_button">Erneut versuchen</string>
+    <string name="temp_label">Temp</string>
+    <string name="wind_label">Wind</string>
+    <string name="rain_label">Regen</string>
+    <string name="temp_day_night">Temp (Tag/Nacht)</string>
+    <string name="ride_score_label">Ride Score: </string>
+    <string name="wind_direction_label">Windrichtung: </string>
+
+    <string name="score_perfect">Perfekt zum Fahren</string>
+    <string name="score_challenging">Herausfordernd</string>
+    <string name="score_not_recommended">Nicht empfohlen</string>
+
+    <string name="condition_sunny">Sonnig</string>
+    <string name="condition_cloudy">Bewölkt</string>
+    <string name="condition_hot">Heiß</string>
+    <string name="condition_rain">Regen</string>
+    <string name="condition_windy">Windig</string>
+    <string name="condition_perfect">Perfekt</string>
+    <string name="condition_light_rain">Leichter Regen</string>
+</resources>
