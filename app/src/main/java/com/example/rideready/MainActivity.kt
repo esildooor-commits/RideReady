@@ -4,7 +4,11 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -49,10 +53,9 @@ class MainActivity : ComponentActivity() {
     }
 }
 
-data class DayNightForecast(
+data class DayForecastDetails(
     val dateStr: String,
-    val dayItem: ForecastItem,
-    val nightTemp: Double?
+    val items: List<ForecastItem>
 )
 
 data class HistoryItem(
@@ -68,7 +71,6 @@ fun WeatherScreen(viewModel: WeatherViewModel = viewModel()) {
     val drawerState = rememberDrawerState(initialValue = DrawerValue.Closed)
     val scope = rememberCoroutineScope()
     
-    // Aktueller View-Status: Home oder Verlauf
     var currentView by remember { mutableStateOf("Home") }
     
     val apiKey = "5119375fdf4bc07cc23e6b80d8cc81de" 
@@ -78,7 +80,6 @@ fun WeatherScreen(viewModel: WeatherViewModel = viewModel()) {
         viewModel.fetchWeather(city, apiKey)
     }
 
-    // Dynamische Verlaufsdaten für die letzte Woche generieren
     val historyData = remember {
         val sdf = SimpleDateFormat("EE, dd.MM", Locale.getDefault())
         val calendar = Calendar.getInstance()
@@ -95,7 +96,6 @@ fun WeatherScreen(viewModel: WeatherViewModel = viewModel()) {
                 5 -> R.string.condition_perfect
                 else -> R.string.condition_light_rain
             }
-            // Wir speichern hier die Ressourcen-ID oder laden den String später
             HistoryItem(
                 date = sdf.format(calendar.time),
                 temp = (15..25).random(),
@@ -194,9 +194,7 @@ fun WeatherScreen(viewModel: WeatherViewModel = viewModel()) {
                         is WeatherState.Success -> {
                             val grouped = state.data.list.groupBy { it.dtTxt.substring(0, 10) }
                             val processedForecasts = grouped.map { (date, items) ->
-                                val dayItem = items.find { it.dtTxt.contains("12:00:00") } ?: items.first()
-                                val nightItem = items.find { it.dtTxt.contains("21:00:00") || it.dtTxt.contains("00:00:00") }
-                                DayNightForecast(date, dayItem, nightItem?.main?.temp)
+                                DayForecastDetails(date, items)
                             }
                             WeatherList(processedForecasts)
                         }
@@ -318,7 +316,7 @@ fun HistoryScreen(historyItems: List<HistoryItem>) {
 }
 
 @Composable
-fun WeatherList(items: List<DayNightForecast>) {
+fun WeatherList(items: List<DayForecastDetails>) {
     LazyColumn(
         contentPadding = PaddingValues(16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
@@ -332,21 +330,23 @@ fun WeatherList(items: List<DayNightForecast>) {
             )
         }
         items(items) { item ->
-            WeatherItem(item)
+            ExpandableWeatherItem(item)
         }
     }
 }
 
 @Composable
-fun WeatherItem(forecast: DayNightForecast) {
-    val item = forecast.dayItem
-    val date = remember(item.dt) {
+fun ExpandableWeatherItem(dayDetails: DayForecastDetails) {
+    var expanded by remember { mutableStateOf(false) }
+    val mainItem = dayDetails.items.find { it.dtTxt.contains("12:00:00") } ?: dayDetails.items.first()
+    
+    val date = remember(mainItem.dt) {
         val sdf = SimpleDateFormat("EEEE, dd. MMMM", Locale.getDefault())
-        sdf.format(Date(item.dt * 1000))
+        sdf.format(Date(mainItem.dt * 1000))
     }
     
-    val windKmH = item.wind.speed * 3.6
-    val rainProb = (item.pop * 100).toInt()
+    val windKmH = mainItem.wind.speed * 3.6
+    val rainProb = (mainItem.pop * 100).toInt()
     
     val (scoreText, scoreColor, scoreIcon) = when {
         windKmH < 15 && rainProb == 0 -> Triple(stringResource(R.string.score_perfect), Color(0xFF2E7D32), Icons.Default.CheckCircle)
@@ -355,7 +355,9 @@ fun WeatherItem(forecast: DayNightForecast) {
     }
 
     ElevatedCard(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable { expanded = !expanded },
         shape = RoundedCornerShape(24.dp),
         elevation = CardDefaults.elevatedCardElevation(defaultElevation = 4.dp),
         colors = CardDefaults.elevatedCardColors(
@@ -376,7 +378,7 @@ fun WeatherItem(forecast: DayNightForecast) {
                         color = MaterialTheme.colorScheme.onSurface
                     )
                     Text(
-                        text = item.weather.firstOrNull()?.description?.replaceFirstChar { it.uppercase() } ?: "",
+                        text = mainItem.weather.firstOrNull()?.description?.replaceFirstChar { it.uppercase() } ?: "",
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -392,7 +394,7 @@ fun WeatherItem(forecast: DayNightForecast) {
                     contentAlignment = Alignment.Center
                 ) {
                     AsyncImage(
-                        model = "https://openweathermap.org/img/wn/${item.weather.firstOrNull()?.icon}@2x.png",
+                        model = "https://openweathermap.org/img/wn/${mainItem.weather.firstOrNull()?.icon}@2x.png",
                         contentDescription = null,
                         modifier = Modifier.size(56.dp)
                     )
@@ -405,7 +407,8 @@ fun WeatherItem(forecast: DayNightForecast) {
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
-                DayNightTemp(dayTemp = item.main.temp.toInt(), nightTemp = forecast.nightTemp?.toInt())
+                val nightItem = dayDetails.items.find { it.dtTxt.contains("21:00:00") || it.dtTxt.contains("00:00:00") }
+                DayNightTemp(dayTemp = mainItem.main.temp.toInt(), nightTemp = nightItem?.main?.temp?.toInt())
                 WeatherDetail(label = stringResource(R.string.wind_label), value = "${windKmH.toInt()}", subValue = "km/h")
                 WeatherDetail(label = stringResource(R.string.rain_label), value = "$rainProb", subValue = "%")
             }
@@ -416,37 +419,95 @@ fun WeatherItem(forecast: DayNightForecast) {
                 color = MaterialTheme.colorScheme.outlineVariant
             )
             
-            Surface(
-                color = scoreColor.copy(alpha = 0.1f),
-                shape = RoundedCornerShape(12.dp)
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(
+                    scoreIcon, 
+                    contentDescription = null, 
+                    tint = scoreColor,
+                    modifier = Modifier.size(20.dp)
+                )
+                Spacer(modifier = Modifier.width(8.dp))
+                Text(
+                    text = "${stringResource(R.string.ride_score_label)}$scoreText", 
+                    color = scoreColor, 
+                    fontWeight = FontWeight.Bold,
+                    style = MaterialTheme.typography.bodyMedium
+                )
+                Spacer(modifier = Modifier.weight(1f))
+                Icon(
+                    if (expanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+
+            AnimatedVisibility(
+                visible = expanded,
+                enter = expandVertically(),
+                exit = shrinkVertically()
             ) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 12.dp, vertical = 8.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Icon(
-                        scoreIcon, 
-                        contentDescription = null, 
-                        tint = scoreColor,
-                        modifier = Modifier.size(20.dp)
-                    )
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Text(
-                        text = "${stringResource(R.string.ride_score_label)}$scoreText", 
-                        color = scoreColor, 
-                        fontWeight = FontWeight.Bold,
-                        style = MaterialTheme.typography.bodyMedium
-                    )
-                    Spacer(modifier = Modifier.weight(1f))
-                    Text(
-                        text = "${stringResource(R.string.wind_direction_label)}${getCardinalDirection(item.wind.deg)} (${item.wind.deg}°)",
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
+                Column(modifier = Modifier.padding(top = 16.dp)) {
+                    val times = listOf("06:00:00", "12:00:00", "18:00:00", "21:00:00")
+                    val labels = listOf("Morgen", "Tag", "Abend", "Nacht")
+                    
+                    times.forEachIndexed { index, timeStr ->
+                        val item = dayDetails.items.find { it.dtTxt.contains(timeStr) }
+                        if (item != null) {
+                            QuarterDayRow(labels[index], item)
+                            if (index < times.size - 1) {
+                                Spacer(modifier = Modifier.height(8.dp))
+                            }
+                        }
+                    }
                 }
             }
+        }
+    }
+}
+
+@Composable
+fun QuarterDayRow(label: String, item: ForecastItem) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f), RoundedCornerShape(12.dp))
+            .padding(12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.SpaceBetween
+    ) {
+        Text(
+            text = label,
+            modifier = Modifier.width(60.dp),
+            style = MaterialTheme.typography.labelLarge,
+            fontWeight = FontWeight.Bold
+        )
+        
+        AsyncImage(
+            model = "https://openweathermap.org/img/wn/${item.weather.firstOrNull()?.icon}.png",
+            contentDescription = null,
+            modifier = Modifier.size(32.dp)
+        )
+        
+        Text(
+            text = "${item.main.temp.toInt()}°C",
+            style = MaterialTheme.typography.bodyMedium,
+            fontWeight = FontWeight.Bold
+        )
+        
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Icon(Icons.Default.Air, contentDescription = null, modifier = Modifier.size(14.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(
+                text = " ${(item.wind.speed * 3.6).toInt()} km/h",
+                style = MaterialTheme.typography.bodySmall
+            )
+        }
+        
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Icon(Icons.Default.Umbrella, contentDescription = null, modifier = Modifier.size(14.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(
+                text = " ${(item.pop * 100).toInt()}%",
+                style = MaterialTheme.typography.bodySmall
+            )
         }
     }
 }
