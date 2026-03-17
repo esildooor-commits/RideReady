@@ -46,6 +46,11 @@ dependencies {
     implementation(libs.androidx.compose.material3)
     implementation(libs.androidx.compose.material.icons.extended)
     
+    implementation(libs.appcompat)
+    implementation(libs.material)
+    
+    implementation(libs.androidx.core.splashscreen)
+    
     implementation(libs.retrofit)
     implementation(libs.retrofit.gson)
     implementation(libs.coil.compose)

@@ -32,4 +32,16 @@
     <string name="label_day">Day</string>
     <string name="label_evening">Evening</string>
     <string name="label_night">Night</string>
+
+    <string name="weather_clear_sky">Clear sky</string>
+    <string name="weather_few_clouds">Few clouds</string>
+    <string name="weather_scattered_clouds">Scattered clouds</string>
+    <string name="weather_broken_clouds">Broken clouds</string>
+    <string name="weather_overcast_clouds">Overcast clouds</string>
+    <string name="weather_shower_rain">Shower rain</string>
+    <string name="weather_moderate_rain">Moderate rain</string>
+    <string name="weather_thunderstorm">Thunderstorm</string>
+    <string name="weather_snow">Snow</string>
+    <string name="weather_mist">Mist</string>
+    <string name="weather_unknown">Unknown</string>
 </resources>

@@ -32,4 +32,16 @@
     <string name="label_day">Tag</string>
     <string name="label_evening">Abend</string>
     <string name="label_night">Nacht</string>
+
+    <string name="weather_clear_sky">Klarer Himmel</string>
+    <string name="weather_few_clouds">Einige Wolken</string>
+    <string name="weather_scattered_clouds">Vereinzelte Wolken</string>
+    <string name="weather_broken_clouds">Durchbrochene Bewölkung</string>
+    <string name="weather_overcast_clouds">Bedeckt</string>
+    <string name="weather_shower_rain">Regenschauer</string>
+    <string name="weather_moderate_rain">Mäßiger Regen</string>
+    <string name="weather_thunderstorm">Gewitter</string>
+    <string name="weather_snow">Schnee</string>
+    <string name="weather_mist">Nebel</string>
+    <string name="weather_unknown">Unbekannt</string>
 </resources>

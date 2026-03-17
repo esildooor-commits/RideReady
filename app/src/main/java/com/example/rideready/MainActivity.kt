@@ -7,6 +7,7 @@ import androidx.activity.enableEdgeToEdge
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.shrinkVertically
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -22,10 +23,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.lifecycle.viewmodel.compose.viewModel
 import coil.compose.AsyncImage
 import com.example.rideready.model.ForecastItem
@@ -38,6 +41,7 @@ import java.util.*
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
+        installSplashScreen()
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
@@ -70,6 +74,7 @@ fun WeatherScreen(viewModel: WeatherViewModel = viewModel()) {
     val uiState by viewModel.uiState.collectAsState()
     val drawerState = rememberDrawerState(initialValue = DrawerValue.Closed)
     val scope = rememberCoroutineScope()
+    val primaryColor = MaterialTheme.colorScheme.primary
     
     var currentView by remember { mutableStateOf("Home") }
     
@@ -162,21 +167,24 @@ fun WeatherScreen(viewModel: WeatherViewModel = viewModel()) {
     ) {
         Scaffold(
             topBar = {
-                CenterAlignedTopAppBar(
-                    navigationIcon = {
-                        IconButton(onClick = { scope.launch { drawerState.open() } }) {
-                            Icon(Icons.Default.Menu, contentDescription = "Menu")
-                        }
-                    },
-                    title = { 
-                        RideReadyWeatherLogo(
-                            text = if (currentView == "Home") stringResource(R.string.app_name) else stringResource(R.string.nav_history)
+                Column {
+                    CenterAlignedTopAppBar(
+                        navigationIcon = {
+                            IconButton(onClick = { scope.launch { drawerState.open() } }) {
+                                Icon(Icons.Default.Menu, contentDescription = "Menu")
+                            }
+                        },
+                        title = { 
+                            RideReadyWeatherLogo(
+                                text = if (currentView == "Home") stringResource(R.string.app_name) else stringResource(R.string.nav_history)
+                            )
+                        },
+                        colors = TopAppBarDefaults.centerAlignedTopAppBarColors(
+                            containerColor = Color.Transparent
                         )
-                    },
-                    colors = TopAppBarDefaults.centerAlignedTopAppBarColors(
-                        containerColor = Color.Transparent
                     )
-                )
+                    WaveDecoration(color = primaryColor.copy(alpha = 0.4f))
+                }
             },
             containerColor = Color.Transparent
         ) { innerPadding ->
@@ -211,21 +219,45 @@ fun WeatherScreen(viewModel: WeatherViewModel = viewModel()) {
 }
 
 @Composable
+fun WaveDecoration(color: Color) {
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(35.dp),
+        contentAlignment = Alignment.TopCenter
+    ) {
+        Canvas(modifier = Modifier.fillMaxSize()) {
+            val width = size.width
+            val height = size.height
+            val path = Path().apply {
+                moveTo(0f, height)
+                quadraticTo(width * 0.25f, height * 0.2f, width * 0.5f, height * 0.6f)
+                quadraticTo(width * 0.75f, height * 1.0f, width, height * 0.4f)
+                lineTo(width, height)
+                close()
+            }
+            drawPath(path = path, color = color)
+        }
+        
+        // Radfahrer links versetzt, ein bisschen höher und 2% größer
+        Icon(
+            Icons.Default.DirectionsBike,
+            contentDescription = null,
+            modifier = Modifier
+                .size(28.6.dp) // 28dp + 2% ≈ 28.6dp
+                .offset(x = (-68).dp, y = (-2).dp), // Höher geschoben
+            tint = color.copy(alpha = 1.0f)
+        )
+    }
+}
+
+@Composable
 fun RideReadyWeatherLogo(text: String, modifier: Modifier = Modifier) {
     Box(
         modifier = modifier
             .offset(y = 8.dp),
         contentAlignment = Alignment.Center
     ) {
-        Icon(
-            Icons.Default.DirectionsBike,
-            contentDescription = null,
-            modifier = Modifier
-                .size(32.dp)
-                .offset(x = (-68).dp, y = 16.dp),
-            tint = MaterialTheme.colorScheme.primary.copy(alpha = 0.7f)
-        )
-
         Icon(
             Icons.Default.Cloud,
             contentDescription = null,
@@ -378,7 +410,7 @@ fun ExpandableWeatherItem(dayDetails: DayForecastDetails) {
                         color = MaterialTheme.colorScheme.onSurface
                     )
                     Text(
-                        text = mainItem.weather.firstOrNull()?.description?.replaceFirstChar { it.uppercase() } ?: "",
+                        text = translateWeatherDescription(mainItem.weather.firstOrNull()?.description ?: ""),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -448,12 +480,12 @@ fun ExpandableWeatherItem(dayDetails: DayForecastDetails) {
             ) {
                 Column(modifier = Modifier.padding(top = 16.dp)) {
                     val times = listOf("06:00:00", "12:00:00", "18:00:00", "21:00:00")
-                    val labels = listOf("Morgen", "Tag", "Abend", "Nacht")
+                    val labels = listOf(R.string.label_morning, R.string.label_day, R.string.label_evening, R.string.label_night)
                     
                     times.forEachIndexed { index, timeStr ->
                         val item = dayDetails.items.find { it.dtTxt.contains(timeStr) }
                         if (item != null) {
-                            QuarterDayRow(labels[index], item)
+                            QuarterDayRow(stringResource(labels[index]), item)
                             if (index < times.size - 1) {
                                 Spacer(modifier = Modifier.height(8.dp))
                             }
@@ -462,6 +494,24 @@ fun ExpandableWeatherItem(dayDetails: DayForecastDetails) {
                 }
             }
         }
+    }
+}
+
+@Composable
+fun translateWeatherDescription(description: String): String {
+    return when (description.lowercase()) {
+        "clear sky" -> stringResource(R.string.weather_clear_sky)
+        "few clouds" -> stringResource(R.string.weather_few_clouds)
+        "scattered clouds" -> stringResource(R.string.weather_scattered_clouds)
+        "broken clouds" -> stringResource(R.string.weather_broken_clouds)
+        "overcast clouds" -> stringResource(R.string.weather_overcast_clouds)
+        "shower rain" -> stringResource(R.string.weather_shower_rain)
+        "rain" -> stringResource(R.string.weather_moderate_rain)
+        "moderate rain" -> stringResource(R.string.weather_moderate_rain)
+        "thunderstorm" -> stringResource(R.string.weather_thunderstorm)
+        "snow" -> stringResource(R.string.weather_snow)
+        "mist" -> stringResource(R.string.weather_mist)
+        else -> description.replaceFirstChar { it.uppercase() }
     }
 }
 

@@ -32,4 +32,16 @@
     <string name="label_day">День</string>
     <string name="label_evening">Вечер</string>
     <string name="label_night">Ночь</string>
+
+    <string name="weather_clear_sky">Ясно</string>
+    <string name="weather_few_clouds">Малооблачно</string>
+    <string name="weather_scattered_clouds">Переменная облачность</string>
+    <string name="weather_broken_clouds">Облачно с прояснениями</string>
+    <string name="weather_overcast_clouds">Пасмурно</string>
+    <string name="weather_shower_rain">Ливень</string>
+    <string name="weather_moderate_rain">Умеренный дождь</string>
+    <string name="weather_thunderstorm">Гроза</string>
+    <string name="weather_snow">Снег</string>
+    <string name="weather_mist">Туман</string>
+    <string name="weather_unknown">Неизвестно</string>
 </resources>
